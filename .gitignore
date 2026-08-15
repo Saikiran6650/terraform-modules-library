@@ -1,0 +1,42 @@
+# Terraform working directories and plugin caches
+**/.terraform/*
+.terraform.lock.hcl
+
+# State must never be committed. It contains resource attributes and, for some providers,
+# secret values in plaintext. Use a remote backend with encryption and locking instead.
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Variable files frequently contain credentials, account IDs and other environment specifics.
+# Commit *.tfvars.example instead and document the required values.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Plan output is a readable artefact containing every value in the diff
+*.tfplan
+tfplan
+plan.out
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local CLI configuration
+.terraformrc
+terraform.rc
+
+# Credentials and key material. Nothing matching these belongs in a repository.
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+.env
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

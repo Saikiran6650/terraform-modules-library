@@ -1,0 +1,40 @@
+name: CI
+
+# Composed from github-actions-reusable-workflows.
+#
+# Note this repository consumes the workflow library, and the library's own CI consumes
+# nothing from here — the dependency runs one way, which keeps a break in one from
+# blocking the fix to the other.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: Saikiran6650/github-actions-reusable-workflows/.github/workflows/terraform-validate.yml@v1
+    with:
+      # Every module plus the runnable example. Modules are validated in isolation so a
+      # missing required argument or a bad provider constraint is caught per module rather
+      # than only when something composes them.
+      working_directories: >-
+        ["modules/vpc", "modules/security-group", "modules/iam-role", "modules/s3",
+         "modules/alb", "modules/asg", "modules/rds", "examples/vpc-multi-az"]
+
+  security:
+    uses: Saikiran6650/github-actions-reusable-workflows/.github/workflows/security-scan.yml@v1
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      frameworks: terraform
