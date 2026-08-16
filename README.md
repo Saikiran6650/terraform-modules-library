@@ -30,11 +30,18 @@ Provide a minimal set of modules that are:
 | Module | Status | Purpose |
 |---|---|---|
 | [`modules/vpc`](modules/vpc) | Available | Multi-AZ VPC with public / private / isolated data tiers, optional NAT, flow logs and gateway endpoints |
-| `modules/security-group` | Planned | Rule-driven security groups with tier-to-tier references instead of CIDR sprawl |
-| `modules/iam-role` | Planned | Assumable roles with scoped inline policies and optional IRSA trust |
-| `modules/alb` | Planned | HTTPS-only ALB with ACM, HTTP→HTTPS redirect and access logging |
-| `modules/rds` | Planned | Encrypted Multi-AZ RDS in an isolated subnet group with managed master password |
-| `modules/s3` | Planned | Private bucket with versioning, SSE, public access block and lifecycle rules |
+| `modules/security-group` | Available | Rule-driven security groups with tier-to-tier references instead of CIDR sprawl |
+| `modules/iam-role` | Available | Assumable roles with scoped inline policies and optional IRSA trust |
+| `modules/alb` | Available | HTTPS-only ALB with ACM, HTTP→HTTPS redirect and access logging |
+| `modules/asg` | Available | Launch template and autoscaling group with SSM-only access (no SSH key) and target-tracking scaling |
+| `modules/rds` | Available | Encrypted Multi-AZ RDS in an isolated subnet group with managed master password |
+| `modules/s3` | Available | Private bucket with versioning, SSE, public access block and lifecycle rules |
+| `modules/eks` | Implemented, not yet in this repo's CI | EKS control plane with KMS-encrypted secrets, full control-plane log export, and IRSA / access-entry trust |
+
+`modules/eks` is consumed by `terraform-aws-eks-platform` (pinned to `v0.3.0`), but `.github/workflows/ci.yml`'s
+`validate` job does not currently include `modules/eks` in its `working_directories` list — it isn't `fmt`/`validate`/
+`tflint`/Checkov-checked by this repository's own CI the way the other seven modules are. That gap is worth closing
+before the next tag.
 
 ## Repository structure
 
@@ -130,7 +137,7 @@ yet present — the examples are validated, not applied, so nothing in CI costs 
 ## Future improvements
 
 - Terratest suite that applies `examples/vpc-multi-az` in a sandbox account and asserts routing behaviour
-- `security-group`, `iam-role`, `alb`, `rds` and `s3` modules
+- Add `modules/eks` to the CI `validate` job's `working_directories` so all eight modules are checked, not seven
 - Publish to the Terraform Registry so consumers can use `source = "Saikiran6650/vpc/aws"` with version constraints
 
 ## License
